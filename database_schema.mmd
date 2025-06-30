@@ -1,0 +1,48 @@
+erDiagram
+    User {
+        int id PK
+        string username UK
+        string email UK
+        string password_hash
+        string role
+        datetime created_at
+    }
+    
+    Book {
+        int id PK
+        string title
+        string isbn UK
+        int publication_year
+        string genre
+        text description
+        boolean available
+        datetime created_at
+    }
+    
+    Author {
+        int id PK
+        string name
+        text biography
+        int birth_year
+        int death_year
+    }
+    
+    Loan {
+        int id PK
+        int book_id FK
+        int user_id FK
+        datetime loan_date
+        datetime due_date
+        datetime return_date
+    }
+    
+    BookAuthor {
+        int book_id FK
+        int author_id FK
+    }
+    
+    User ||--o{ Loan : "fait"
+    Book ||--o{ Loan : "est emprunté dans"
+    Book ||--o{ BookAuthor : "a"
+    Author ||--o{ BookAuthor : "écrit"
+

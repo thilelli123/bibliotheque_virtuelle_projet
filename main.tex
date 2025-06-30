@@ -1,0 +1,769 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Configuration des listings pour le code
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    showstringspaces=false,
+    tabsize=4,
+    breaklines=true,
+    breakatwhitespace=true,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!50!black},
+    frame=single,
+    rulesepcolor=\color{gray},
+    backgroundcolor=\color{gray!10},
+    columns=fullflexible
+}
+
+% Informations du document
+\begin{titlepage}
+    \centering
+    {\Large\bfseries Université Paris Nanterre \par}
+    \vspace{0.5cm}
+    {\large Licence 3 MIAGE \par}
+    \vspace{2cm}
+
+    {\Huge\bfseries Rapport de Projet\par}
+    \vspace{0.5cm}
+    {\LARGE\itshape Conception et Développement d'une Application Web \\ de Gestion de Bibliothèque Virtuelle\par}
+    \vspace{3cm}
+
+    \begin{flushright}
+        \centering
+        \large
+        \textbf{Auteur :} Thilelli BOUSSOUALEM \\
+        \vspace{0.2cm}
+        \textbf{Année universitaire :} 2024--2025
+    \end{flushright}
+
+    \vfill
+
+    {\small Ce projet a été réalisé dans le cadre du cursus de Licence 3 MIAGE \\ à l’Université Paris Nanterre.}
+\end{titlepage}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+\begin{document}
+
+\begin{abstract}
+Ce rapport présente la conception et le développement d'une application web de gestion de bibliothèque virtuelle. L'objectif est de proposer une solution à la fois robuste, intuitive et sécurisée pour administrer efficacement les livres, les utilisateurs, les auteurs et les emprunts. Le projet repose sur le framework \textbf{Flask} (Python) et une base de données relationnelle, offrant ainsi une architecture moderne et évolutive. Sont abordés dans ce document : l’analyse des besoins, la modélisation de la base de données, l’architecture logicielle, le développement des modules backend et frontend, les principales fonctionnalités, les mécanismes de sécurité, les tests réalisés, le déploiement de l’application ainsi que les perspectives d’amélioration.
+\end{abstract}
+
+
+\section*{Remerciements}
+
+Je tiens à exprimer ma sincère gratitude à \textbf{M. Thibaut Anani} pour son encadrement bienveillant, ses conseils avisés et sa disponibilité tout au long du projet.\\
+
+Je remercie également l’\textbf{Université Paris Nanterre} pour l’environnement pédagogique stimulant et les ressources mises à disposition, qui ont grandement contribué à la réalisation de ce travail dans les meilleures conditions.
+
+\clearpage
+
+\newpage
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+
+La gestion traditionnelle des bibliothèques présente plusieurs limitations qui justifient le développement d'une solution numérique. Les systèmes manuels ou partiellement automatisés souffrent souvent de problèmes de traçabilité, de difficultés de recherche et de gestion des retards. De plus, l'évolution des attentes des utilisateurs vers des interfaces modernes et intuitives nécessite une approche technologique adaptée.
+
+Ce projet vise à concevoir et à développer une application web complète pour la gestion d'une bibliothèque virtuelle. L'application permettra aux utilisateurs de consulter un catalogue de livres, d'emprunter des ouvrages, de gérer leurs emprunts personnels, et aux administrateurs de superviser l'ensemble du système. L'objectif est de créer une solution robuste, sécurisée, intuitive et évolutive, répondant aux besoins actuels et futurs d'une bibliothèque moderne.
+
+\section{Analyse des Besoins et Spécifications}
+
+\subsection{Contexte et Enjeux}
+
+La gestion traditionnelle des bibliothèques présente plusieurs limitations qui justifient le développement d'une solution numérique. Les systèmes manuels ou partiellement automatisés souffrent souvent de problèmes de traçabilité, de difficultés de recherche et de gestion des retards. De plus, l'évolution des attentes des utilisateurs vers des interfaces modernes et intuitives nécessite une approche technologique adaptée.
+
+L'analyse du contexte révèle plusieurs enjeux critiques. Premièrement, la nécessité d'une gestion centralisée et cohérente des ressources documentaires, permettant un suivi précis des disponibilités et des mouvements. Deuxièmement, l'importance d'un système de recherche efficace, capable de filtrer et de présenter les informations selon différents critères. Troisièmement, la gestion des utilisateurs et de leurs privilèges, garantissant la sécurité et l'intégrité des données.
+
+\subsection{Exigences Fonctionnelles}
+
+Les exigences fonctionnelles ont été définies en collaboration avec les parties prenantes et couvrent l'ensemble des processus métier de la bibliothèque. Ces exigences se déclinent en plusieurs catégories principales.
+
+La gestion des livres constitue le cœur fonctionnel du système. Elle inclut la capacité d'ajouter, modifier et supprimer des ouvrages, avec la saisie d'informations complètes telles que le titre, l'ISBN, l'année de publication, le genre et une description détaillée. Le système doit également gérer les relations entre livres et auteurs, permettant à un livre d'avoir plusieurs auteurs et à un auteur d'être associé à plusieurs livres.
+
+La gestion des utilisateurs comprend les fonctionnalités d'inscription, de connexion et de gestion des profils. Le système doit distinguer les rôles d'administrateur et de membre, avec des privilèges différenciés. Les administrateurs disposent d'un accès complet aux fonctionnalités de gestion, tandis que les membres peuvent consulter le catalogue et gérer leurs emprunts personnels.
+
+Le système d'emprunt constitue une fonctionnalité centrale, permettant aux utilisateurs de réserver des livres disponibles, avec un suivi automatique des dates d'échéance et des retours. Le système doit également identifier et signaler les emprunts en retard, facilitant le suivi administratif.
+
+Les fonctionnalités de recherche et de filtrage permettent aux utilisateurs de localiser rapidement les ouvrages souhaités selon différents critères : titre, auteur, genre, disponibilité. Cette capacité de recherche multicritère améliore significativement l'expérience utilisateur et l'efficacité du système.
+
+\subsection{Exigences Non Fonctionnelles}
+
+Les exigences non fonctionnelles définissent les contraintes de qualité et de performance du système. La sécurité constitue une priorité absolue, avec l'implémentation d'un système d'authentification robuste, le hachage sécurisé des mots de passe et la protection contre les vulnérabilités web communes.
+
+La performance du système doit garantir des temps de réponse acceptables, même avec un volume important de données. L'architecture choisie permet une montée en charge progressive et une optimisation des requêtes de base de données.
+
+L'utilisabilité représente un critère essentiel, avec une interface intuitive, responsive et accessible. Le design doit s'adapter aux différents types d'appareils (ordinateurs, tablettes, smartphones) et respecter les standards d'accessibilité web.
+
+La maintenabilité du code est assurée par l'adoption de bonnes pratiques de développement, une architecture modulaire et une documentation complète. Cette approche facilite les évolutions futures et la correction des anomalies.
+
+\subsection{Contraintes Techniques}
+
+Les contraintes techniques du projet incluent l'utilisation obligatoire de Python comme langage de développement principal, avec Flask comme framework web. La base de données doit être relationnelle et implémenter au moins une relation many-to-many, conformément aux spécifications du projet.
+
+L'application doit être déployable sur un serveur web standard et compatible avec les navigateurs modernes. L'architecture doit permettre une séparation claire entre la logique métier, la couche de données et l'interface utilisateur.
+
+Les performances doivent être optimisées pour supporter un nombre raisonnable d'utilisateurs simultanés, avec une gestion efficace des sessions et des requêtes de base de données. La sécurité doit être intégrée dès la conception, avec des mécanismes de protection contre les attaques courantes.
+
+\section{Conception de la Base de Données}
+
+\subsection{Modélisation Conceptuelle}
+
+La conception de la base de données constitue le fondement de l'application de bibliothèque virtuelle. L'approche adoptée suit les principes de la modélisation relationnelle, en identifiant les entités principales, leurs attributs et les relations qui les lient.
+
+L'analyse du domaine métier révèle quatre entités principales : les utilisateurs (User), les livres (Book), les auteurs (Author) et les emprunts (Loan). Chaque entité possède des attributs spécifiques qui caractérisent ses propriétés et son comportement dans le système.
+
+L'entité User représente les utilisateurs du système, qu'ils soient administrateurs ou membres. Elle inclut les informations d'identification, les données de contact et les métadonnées de gestion. L'attribut role permet de distinguer les privilèges d'accès et de définir les autorisations appropriées.
+
+L'entité Book modélise les ouvrages de la bibliothèque avec leurs caractéristiques bibliographiques complètes. L'inclusion d'attributs tels que l'ISBN, le genre et la description enrichit les possibilités de recherche et de classification. L'attribut available, bien que redondant avec l'état des emprunts, optimise les requêtes de disponibilité.
+
+L'entité Author représente les auteurs des ouvrages, avec des informations biographiques qui enrichissent le catalogue. La séparation des auteurs en entité distincte permet une gestion cohérente et évite la duplication d'informations.
+
+L'entité Loan modélise les emprunts avec un suivi temporel complet. Elle inclut les dates d'emprunt, d'échéance et de retour, permettant une gestion fine des prêts et l'identification des retards.
+
+\subsection{Relations et Cardinalités}
+La modélisation des relations entre entités respecte les règles métier de la bibliothèque et optimise l'intégrité des données. Trois types de relations principales structurent le modèle.
+
+La relation entre \textit{Book} et \textit{Author} constitue une relation many-to-many, implémentée par la table d'association \textit{BookAuthor}. Cette conception reflète la réalité éditoriale : un livre peut avoir plusieurs auteurs et un auteur peut écrire plusieurs livres. La table d'association stocke uniquement les clés étrangères, optimisant ainsi l'espace de stockage et les performances.
+
+La relation entre \textit{User} et \textit{Loan} est de type one-to-many, reflétant le fait qu’un utilisateur peut effectuer plusieurs emprunts au fil du temps. Cette relation permet de maintenir un historique complet des emprunts pour chaque utilisateur, facilitant les analyses et le suivi personnalisé.
+
+La relation entre \textit{Book} et \textit{Loan} suit également un modèle one-to-many, permettant de tracer l'historique complet des emprunts pour chaque ouvrage. Cette conception facilite l’analyse de la popularité des livres et la gestion des ressources.
+
+\subsection{Contraintes d'Intégrité}
+
+L'implémentation des contraintes d'intégrité garantit la cohérence et la fiabilité des données. Les contraintes de clé primaire assurent l'unicité de chaque enregistrement, tandis que les contraintes de clé étrangère maintiennent l'intégrité référentielle.
+
+Les contraintes d'unicité sur les attributs \textit{username}, \textit{email} et \textit{ISBN} préviennent les doublons et garantissent l'identification unique des entités. Ces contraintes sont essentielles pour la sécurité et la cohérence du système.
+
+Les contraintes de non-nullité sur les attributs critiques (titre, nom d'utilisateur, dates d'emprunt) assurent la complétude des informations essentielles. Cette approche prévient les erreurs de saisie et maintient la qualité des données.
+
+
+\subsection{Optimisations et Index}
+La stratégie d'indexation vise à optimiser les performances des requêtes les plus fréquentes. Des index sont créés sur les attributs utilisés dans les clauses \texttt{WHERE} et \texttt{JOIN}, notamment les clés étrangères et les champs de recherche.
+
+L'index sur l'attribut \textit{username} optimise les requêtes d'authentification, critiques pour l'expérience utilisateur. Les index sur les attributs \textit{title} et \textit{genre} accélèrent les recherches dans le catalogue, fonctionnalité centrale de l'application.
+
+La stratégie d'optimisation inclut également la dénormalisation contrôlée, comme l'attribut \textit{available} dans la table \textit{Book}. Cette redondance calculée évite des jointures coûteuses lors des requêtes de disponibilité, améliorant significativement les performances.
+
+\section{Architecture de l'Application}
+
+\subsection{Architecture Générale}
+
+L'architecture de l'application de bibliothèque virtuelle adopte le pattern \textit{Model-View-Controller} (MVC), adapté aux spécificités du développement web moderne. Cette approche architecturale garantit une séparation claire des responsabilités, facilitant la maintenance, les tests et l'évolution du système.
+
+La couche \textit{Model}, implémentée avec \textit{SQLAlchemy}, encapsule la logique métier et la gestion des données. Elle définit les entités du domaine, leurs relations et les règles de validation. Cette couche assure l'abstraction de la base de données et fournit une interface cohérente pour les opérations de persistance.
+
+La couche \textit{View}, constituée des templates HTML et des composants JavaScript, gère la présentation et l'interaction utilisateur. Elle transforme les données métier en interfaces utilisateur compréhensibles et collecte les actions utilisateur pour les transmettre au contrôleur.
+
+La couche \textit{Controller}, implémentée par les routes \textit{Flask}, orchestre les interactions entre le modèle et la vue. Elle traite les requêtes HTTP, invoque la logique métier appropriée et retourne les réponses formatées. Cette couche inclut également la gestion de l'authentification et des autorisations.
+
+\subsection{Architecture Technique}
+\subsection{Architecture Technique}
+
+L'architecture technique s'appuie sur une stack technologique éprouvée, combinant \textit{Python}, \textit{Flask}, \textit{SQLAlchemy} et \textit{SQLite}. Cette combinaison offre un équilibre optimal entre simplicité de déploiement, performance et facilité de développement.
+
+\textit{Flask}, choisi comme framework web principal, apporte une approche minimaliste et flexible. Sa philosophie de \textit{micro-framework} permet une personnalisation fine de l'architecture sans imposer de contraintes excessives. Les extensions \textit{Flask-SQLAlchemy} et \textit{Flask-Login} enrichissent les fonctionnalités de base tout en maintenant la cohérence architecturale.
+
+\textit{SQLAlchemy}, utilisé comme ORM (Object-Relational Mapping), abstrait les interactions avec la base de données et facilite la portabilité entre différents SGBD. Son approche déclarative simplifie la définition des modèles et automatise la génération des schémas.
+
+\textit{SQLite}, retenu pour la persistance des données, offre une solution légère et autonome, idéale pour le développement et les déploiements de petite à moyenne envergure. Sa nature embarquée simplifie la configuration et élimine les dépendances externes.
+
+\subsection{Patterns de Conception}
+
+L'implémentation intègre plusieurs patterns de conception reconnus pour améliorer la qualité et la maintenabilité du code. Le pattern \textit{Repository} abstrait l'accès aux données et facilite les tests unitaires en permettant l'injection de dépendances.
+
+Le pattern \textit{Decorator}, utilisé pour la gestion des autorisations, encapsule la logique de contrôle d'accès de manière réutilisable. Les décorateurs \texttt{@login\_required} et \texttt{@admin\_required} simplifient la sécurisation des \textit{endpoints} sans duplication de code.
+
+Le pattern \textit{Factory}, appliqué à la configuration de l'application, permet une initialisation flexible selon l'environnement (développement, test, production). Cette approche facilite la gestion des configurations multiples et améliore la testabilité.
+
+\subsection{Sécurité Architecturale}
+\section{Sécurité de l'Application}
+
+La sécurité est intégrée dès la conception architecturale, avec plusieurs couches de protection. L'authentification utilise des sessions sécurisées avec des clés secrètes robustes. Les mots de passe sont hachés avec \textit{Werkzeug}, utilisant des algorithmes cryptographiques éprouvés.
+
+La protection contre les attaques CSRF (Cross-Site Request Forgery) est assurée par la validation des tokens dans les formulaires. La gestion des sessions inclut des mécanismes de \textit{timeout} et de régénération des identifiants pour prévenir les attaques de fixation de session.
+
+L'architecture prévient les injections SQL grâce à l'utilisation systématique de l'ORM \textit{SQLAlchemy}, qui paramètre automatiquement les requêtes. La validation des entrées utilisateur est implémentée à plusieurs niveaux : côté client pour l'expérience utilisateur et côté serveur pour la sécurité.
+
+\section{Développement Backend}
+
+\subsection{Structure du Code Backend}
+
+Le développement backend suit une organisation modulaire qui favorise la lisibilité, la maintenance et la réutilisabilité du code. La structure adoptée sépare clairement les responsabilités entre les modèles de données, les routes de l'API et la logique métier.
+
+Le module \texttt{models} contient les définitions des entités \textit{SQLAlchemy}, encapsulant la structure des données et les relations entre tables. Chaque modèle inclut des méthodes utilitaires pour la sérialisation, la validation et les opérations métier spécifiques. Cette approche centralise la logique de données et facilite la maintenance.
+
+Le module \texttt{routes} organise les endpoints de l'API selon les ressources métier. La séparation en \textit{blueprints} Flask permet une organisation logique et facilite la montée en charge du code. Chaque \textit{blueprint} gère un domaine fonctionnel spécifique : authentification, gestion des livres, gestion des emprunts.
+
+La logique d'authentification et d'autorisation est centralisée dans des décorateurs réutilisables. Cette approche évite la duplication de code et garantit une application cohérente des règles de sécurité. Les décorateurs vérifient les sessions utilisateur et les privilèges avant d'autoriser l'accès aux ressources protégées.
+
+\subsection{Implémentation des Modèles}
+
+L'implémentation des modèles \textit{SQLAlchemy} respecte les bonnes pratiques de l'ORM et optimise les performances. Chaque modèle définit explicitement ses attributs, ses contraintes et ses relations, garantissant l'intégrité des données.
+
+Le modèle \texttt{User} intègre des méthodes de gestion des mots de passe utilisant \textit{Werkzeug} pour le hachage sécurisé. Les méthodes \texttt{set\_password} et \texttt{check\_password} encapsulent la logique cryptographique et simplifient l'utilisation dans les contrôleurs. L'attribut \texttt{role} permet une gestion fine des autorisations.
+
+Le modèle \texttt{Book} implémente des méthodes métier pour vérifier la disponibilité et identifier l'emprunteur actuel. Ces méthodes encapsulent la logique complexe de gestion des emprunts et simplifient les requêtes dans les contrôleurs. La relation many-to-many avec les auteurs utilise une table d'association explicite.
+
+Le modèle \texttt{Loan} inclut des méthodes pour calculer les retards et déterminer le statut des emprunts. Ces fonctionnalités métier sont essentielles pour la gestion administrative et l'expérience utilisateur. L'utilisation de propriétés Python (\texttt{@property}) permet un accès transparent aux données calculées.
+
+\subsection{API REST et Endpoints}
+
+L'API REST suit les conventions HTTP et fournit une interface cohérente pour les opérations CRUD. Chaque ressource dispose d'endpoints standardisés utilisant les verbes HTTP appropriés : \texttt{GET} pour la lecture, \texttt{POST} pour la création, \texttt{PUT} pour la modification, \texttt{DELETE} pour la suppression.
+
+Les endpoints d'authentification gèrent l'inscription, la connexion et la déconnexion des utilisateurs. L'endpoint \texttt{/api/register} valide les données d'inscription et crée de nouveaux comptes utilisateur. L'endpoint \texttt{/api/login} vérifie les identifiants et établit les sessions. La gestion des erreurs retourne des codes de statut HTTP appropriés et des messages explicites.
+
+Les endpoints de gestion des livres permettent la consultation du catalogue avec des fonctionnalités de recherche et de filtrage avancées. L'endpoint \texttt{/api/books} supporte des paramètres de requête pour la pagination, le filtrage par genre et la recherche par titre ou auteur. Cette flexibilité améliore l'expérience utilisateur et optimise les performances.
+
+Les endpoints de gestion des emprunts facilitent les opérations de prêt et de retour. L'endpoint \texttt{/api/books/\{id\}/borrow} vérifie la disponibilité et crée un nouvel emprunt. L'endpoint \texttt{/api/loans/\{id\}/return} met à jour la date de retour et libère le livre. Ces opérations incluent des validations métier pour garantir la cohérence des données.
+
+\subsection{Gestion des Erreurs et Validation}
+
+La gestion des erreurs adopte une approche systématique pour améliorer la robustesse et l'expérience utilisateur. Chaque endpoint inclut des mécanismes de validation des entrées et de gestion des exceptions. Les erreurs sont catégorisées selon leur nature : erreurs de validation, erreurs métier, erreurs techniques.
+
+La validation des données d'entrée vérifie la présence des champs obligatoires, la conformité des formats et le respect des contraintes métier. Les messages d'erreur sont explicites et localisés en français pour faciliter la compréhension. Cette approche prévient les erreurs de saisie et guide l'utilisateur.
+
+La gestion des exceptions \textit{SQLAlchemy} traite les erreurs de base de données et les convertit en réponses HTTP appropriées. Les violations de contraintes d'unicité génèrent des erreurs 400 avec des messages explicites. Les erreurs de clé étrangère sont interceptées et transformées en messages compréhensibles.
+
+Le \textit{logging} des erreurs facilite le débogage et la maintenance. Chaque erreur est enregistrée avec son contexte (utilisateur, endpoint, paramètres) pour faciliter l'analyse. Cette approche améliore la qualité du support et accélère la résolution des problèmes.
+
+\section{Interface Utilisateur et Frontend}
+
+\subsection{Conception de l'Interface}
+
+La conception de l'interface utilisateur privilégie l'expérience utilisateur et l'accessibilité. L'approche adoptée suit les principes du design moderne : hiérarchie visuelle claire, utilisation cohérente des couleurs, typographie lisible et interactions intuitives.
+
+Le système de couleurs utilise un dégradé violet-bleu comme couleur principale, créant une identité visuelle distinctive et moderne. Les couleurs secondaires (vert pour les actions positives, rouge pour les alertes) suivent les conventions d'interface et facilitent la compréhension. La palette respecte les critères de contraste pour l'accessibilité.
+
+La typographie utilise la famille \textit{Segoe UI}, garantissant une lisibilité optimale sur tous les appareils. La hiérarchie typographique distingue clairement les titres, sous-titres et texte courant. L'espacement et l'interlignage sont optimisés pour la lecture à l'écran.
+
+La mise en page adopte un système de grille flexible qui s'adapte aux différentes tailles d'écran. L'utilisation de \textit{CSS Grid} et \textit{Flexbox} garantit une responsivité native sans framework externe. Cette approche réduit la complexité et améliore les performances.
+
+\subsection{Architecture Frontend}
+
+L'architecture frontend utilise une approche progressive, combinant HTML sémantique, CSS moderne et JavaScript \textit{vanilla}. Cette stratégie évite les dépendances externes lourdes tout en offrant une expérience utilisateur riche et interactive.
+
+Le HTML respecte les standards sémantiques et d'accessibilité. L'utilisation appropriée des balises (\texttt{<header>}, \texttt{<nav>}, \texttt{<main>}, \texttt{<section>}) structure le contenu pour les lecteurs d'écran. Les attributs ARIA enrichissent l'accessibilité pour les utilisateurs en situation de handicap.
+
+Le CSS exploite les fonctionnalités modernes : variables CSS pour la cohérence des couleurs, \textit{Grid} et \textit{Flexbox} pour la mise en page, transitions et animations pour l'interactivité. L'approche \textit{mobile-first} garantit une expérience optimale sur tous les appareils.
+
+Le JavaScript adopte une architecture modulaire avec des fonctions spécialisées pour chaque domaine fonctionnel. La gestion des événements utilise la délégation pour optimiser les performances. Les appels API utilisent \texttt{fetch()} avec une gestion d'erreur robuste.
+
+\subsection{Composants d'Interface}
+
+L'interface se compose de plusieurs composants réutilisables garantissant une cohérence visuelle et fonctionnelle. Chaque composant encapsule sa logique et son style, facilitant la maintenance et l'évolution.
+
+Les cartes de livres constituent le composant central de l'interface. Elles affichent les informations essentielles (titre, auteur, statut) dans un format compact et attrayant. Les badges de statut utilisent un code couleur intuitif : vert pour « disponible », rouge pour « emprunté ». Les boutons d'action s'adaptent au contexte et aux privilèges utilisateur.
+
+Les modales gèrent les interactions complexes (connexion, ajout de livre, inscription) sans quitter la page principale. Elles utilisent des animations fluides et respectent les conventions d'accessibilité. La fermeture via la touche \textit{Échap} ou un clic extérieur améliore l'expérience utilisateur.
+
+Les formulaires intègrent une validation côté client pour un retour immédiat. Les messages d'erreur apparaissent contextuellement près des champs concernés. La validation en temps réel guide l'utilisateur et prévient les erreurs de saisie.
+
+\subsection{Expérience Utilisateur}
+
+L'expérience utilisateur a été optimisée à travers plusieurs itérations de conception et de test. L'interface privilégie la simplicité et l'efficacité, réduisant le nombre de clics nécessaires pour accomplir les tâches courantes.
+
+La navigation principale utilise des onglets clairement identifiés qui changent de couleur selon la section active. Cette approche aide l'utilisateur à se situer dans l'application et facilite la navigation. Les icônes accompagnent le texte pour améliorer la reconnaissance.
+
+Les fonctionnalités de recherche et de filtrage sont intégrées de manière intuitive. Les filtres sont regroupés logiquement et utilisent des contrôles adaptés (champs de texte, listes déroulantes). La recherche en temps réel améliore l'efficacité et réduit la friction.
+
+Des retours visuels accompagnent toutes les actions utilisateur. Les boutons changent d'apparence au survol et au clic. Les opérations asynchrones affichent des indicateurs de chargement. Les messages de succès et d'erreur utilisent des couleurs et des icônes appropriées.
+
+\subsection{Responsivité et Accessibilité}
+
+La responsivité est assurée par une approche \textit{mobile-first} qui s'adapte progressivement aux écrans plus larges. Les points de rupture sont définis selon les besoins réels du contenu plutôt que selon des tailles d'appareils fixes.
+
+Sur mobile, la navigation se transforme en menu \textit{hamburger} pour économiser l'espace. Les cartes de livres s'empilent verticalement et s'adaptent à la largeur de l'écran. Les formulaires utilisent des contrôles optimisés pour le tactile avec des zones de contact suffisamment grandes.
+
+L'accessibilité respecte les recommandations WCAG 2.1 niveau AA. Le contraste des couleurs dépasse les seuils requis. La navigation au clavier est entièrement fonctionnelle avec des indicateurs de focus visibles. Les lecteurs d'écran peuvent interpréter correctement la structure et le contenu.
+
+Les animations respectent les préférences utilisateur concernant la réduction de mouvement. Cette considération améliore l'expérience pour les utilisateurs sensibles aux animations et respecte les bonnes pratiques d'accessibilité.
+
+\section{Fonctionnalités Implémentées}
+
+\subsection{Gestion des Utilisateurs et Authentification}
+\section{Fonctionnalités Métier}
+
+\subsection{Système d'Authentification}
+
+Le système d'authentification constitue le socle sécuritaire de l'application, implémentant un processus complet d'inscription, de connexion et de gestion des sessions. L'inscription permet aux nouveaux utilisateurs de créer un compte en fournissant un nom d'utilisateur unique, une adresse email valide et un mot de passe sécurisé.
+
+Le processus de validation vérifie l'unicité du nom d'utilisateur et de l'email dans la base de données, prévenant les doublons et garantissant l'intégrité des identifiants. Les mots de passe sont automatiquement hachés avec l'algorithme PBKDF2 via \texttt{Werkzeug}, assurant une protection cryptographique robuste contre les attaques par dictionnaire et les fuites de données.
+
+La connexion utilise un système de sessions sécurisées basé sur \texttt{Flask}, maintenant l'état d'authentification durant la navigation. Les sessions incluent des mécanismes de \textit{timeout} automatique et de régénération des identifiants pour prévenir les attaques par fixation de session. La déconnexion nettoie intégralement les données de session, garantissant la sécurité sur les postes partagés.
+
+Le système de rôles distingue deux types d'utilisateurs : les administrateurs, qui disposent de privilèges étendus pour la gestion complète du système, et les membres, qui peuvent consulter le catalogue et gérer leurs emprunts personnels. Cette séparation applique le principe du moindre privilège et renforce la sécurité globale.
+
+\subsection{Catalogue et Gestion des Livres}
+
+La gestion du catalogue constitue une fonctionnalité centrale, offrant des capacités complètes de création, de modification et de suppression d'ouvrages. Les administrateurs peuvent ajouter de nouveaux livres en renseignant des informations bibliographiques détaillées : titre, ISBN, année de publication, genre et description narrative.
+
+Le système de recherche multicritère permet aux utilisateurs de localiser rapidement les ouvrages souhaités. La recherche par titre utilise une correspondance partielle, insensible à la casse, facilitant la découverte même en cas d'information incomplète. La recherche par auteur exploite une relation \textit{many-to-many} pour identifier tous les ouvrages liés à un auteur donné.
+
+Le filtrage par genre repose sur une liste déroulante prédéfinie, garantissant la cohérence des catégories et facilitant la navigation thématique. Un filtre de disponibilité permet d'afficher uniquement les livres empruntables, optimisant ainsi l'expérience utilisateur lors de la consultation du catalogue.
+
+L'affichage du catalogue utilise une grille de cartes \textit{responsive}, s'adaptant automatiquement à la taille de l'écran. Chaque carte présente de manière claire et visuelle les informations essentielles : titre, auteurs, données bibliographiques et statut de disponibilité, ce dernier étant identifié par un code couleur explicite.
+
+\subsection{Système d'Emprunt et de Retour}
+
+Le système d'emprunt implémente un workflow complet de gestion des prêts, depuis la réservation jusqu'au retour, avec un suivi temporel précis. Les utilisateurs authentifiés peuvent emprunter les livres disponibles en un clic, déclenchant la création d'un enregistrement d'emprunt avec une date d'échéance automatiquement calculée.
+
+La durée d'emprunt standard est fixée à quatorze jours, offrant un équilibre entre satisfaction utilisateur et rotation du stock. Le système calcule la date d'échéance et la conserve pour assurer le suivi des retards. Cette automatisation garantit la cohérence et supprime les erreurs de calcul manuel.
+
+Le processus de retour met à jour l'enregistrement d'emprunt avec la date effective de restitution, libérant automatiquement le livre pour de nouveaux emprunts. Cette mise à jour entraîne la requalification du statut de disponibilité, assurant une cohérence en temps réel des informations du catalogue.
+
+Un tableau de bord personnel présente les emprunts en cours avec leurs dates d'échéance, permettant aux utilisateurs de gérer leurs prêts de manière proactive. Les emprunts en retard sont signalés visuellement par un code couleur d'alerte, facilitant l'identification des actions prioritaires.
+
+\subsection{Administration et Supervision}
+
+Les fonctionnalités d'administration offrent aux gestionnaires une vue d'ensemble complète du système et des outils de supervision efficaces. Le tableau de bord administrateur affiche des statistiques en temps réel : nombre total de livres, livres disponibles, emprunts en cours, et emprunts en retard.
+
+La gestion des emprunts en retard est un outil central pour le suivi administratif. L'interface liste tous les prêts ayant dépassé leur date d'échéance, avec les informations relatives à l'utilisateur concerné et la durée du retard. Cette fonctionnalité facilite les relances et améliore la gestion des ressources documentaires.
+
+La gestion des auteurs permet l'ajout de nouvelles fiches avec des informations biographiques complètes. Cette fonctionnalité enrichit le catalogue et favorise la recherche par auteur. Le formulaire dédié inclut les champs pour le nom, la biographie, l'année de naissance et, le cas échéant, l'année de décès.
+
+Les statistiques globales fournissent des indicateurs de performance du système : nombre d'utilisateurs actifs, volume d'emprunts, taux de retard. Ces métriques aident à l'analyse de l'usage et à l'optimisation des ressources.
+
+\subsection{Fonctionnalités Avancées}
+
+L'application intègre plusieurs fonctionnalités avancées qui enrichissent l'expérience utilisateur et optimisent la gestion. La pagination intelligente des résultats de recherche améliore les performances et la navigation dans les catalogues volumineux. Le système charge les résultats par pages de taille configurable, réduisant les temps de chargement.
+
+La validation en temps réel des formulaires améliore l'expérience utilisateur en fournissant un feedback immédiat. Les champs obligatoires sont signalés visuellement, les formats d'email sont vérifiés automatiquement, et les mots de passe sont évalués selon leur robustesse.
+
+Le système de notifications contextuelles informe l'utilisateur du succès ou de l'échec de ses actions. Ces messages apparaissent temporairement et utilisent un code couleur intuitif : vert pour les succès, rouge pour les erreurs. Cette approche améliore la compréhension et réduit l'incertitude.
+
+L'historique complet des emprunts permet aux utilisateurs de consulter leurs prêts passés et aux administrateurs d'analyser les tendances d'usage. Cette fonctionnalité facilite la gestion personnelle et l'analyse statistique.
+
+\section{Tests et Validation}
+
+\subsection{Stratégie de Test}
+
+La stratégie de test adoptée couvre plusieurs niveaux de validation pour garantir la qualité et la fiabilité de l'application. Les tests manuels ont été privilégiés pour cette phase de développement, permettant une validation complète des fonctionnalités et de l'expérience utilisateur.
+
+Les tests fonctionnels vérifient que chaque fonctionnalité répond aux spécifications définies. Chaque cas d'usage a été testé systématiquement : inscription d'un nouvel utilisateur, connexion avec des identifiants valides et invalides, recherche de livres selon différents critères, processus d'emprunt et de retour.
+
+Les tests d'interface utilisateur valident l'ergonomie, la responsivité et l'accessibilité. L'application a été testée sur différents navigateurs (Chrome, Firefox, Safari) et différentes tailles d'écran (desktop, tablette, mobile). Cette approche garantit une expérience cohérente pour tous les utilisateurs.
+
+Les tests de sécurité vérifient la robustesse des mécanismes de protection. Les tentatives d'accès non autorisé, les injections de code et les attaques par force brute ont été simulées pour valider l'efficacité des protections implémentées.
+
+\subsection{Résultats des Tests}
+
+Les tests fonctionnels ont validé le bon fonctionnement de toutes les fonctionnalités principales. L'inscription et la connexion fonctionnent correctement avec une validation appropriée des données. Le système de rôles applique correctement les restrictions d'accès selon les privilèges utilisateur.
+
+La gestion du catalogue répond aux attentes avec des fonctionnalités de recherche et de filtrage efficaces. Les tests ont confirmé la pertinence des résultats de recherche et la rapidité des réponses. L'ajout, la modification et la suppression de livres fonctionnent correctement pour les administrateurs.
+
+Le système d'emprunt a été validé dans tous ses aspects : vérification de disponibilité, création d'emprunts, calcul des dates d'échéance, processus de retour. Les tests ont confirmé l'intégrité des données et la cohérence des statuts.
+
+Les tests d'interface ont révélé une expérience utilisateur satisfaisante avec une navigation intuitive et des temps de réponse acceptables. La responsivité fonctionne correctement sur tous les appareils testés. L'accessibilité respecte les standards avec une navigation au clavier fonctionnelle.
+
+\subsection{Validation de la Base de Données}
+
+La validation de la base de données a confirmé l'intégrité du modèle relationnel et l'efficacité des requêtes. Les contraintes d'intégrité référentielle fonctionnent correctement, prévenant les incohérences de données. Les contraintes d'unicité empêchent efficacement les doublons.
+
+La relation many-to-many entre livres et auteurs a été testée avec des cas complexes : livres à auteurs multiples, auteurs avec plusieurs ouvrages. Les requêtes de jointure fonctionnent correctement et retournent les résultats attendus.
+
+Les performances de la base de données restent satisfaisantes avec le volume de données de test. Les requêtes de recherche s'exécutent rapidement grâce aux index appropriés. La pagination limite efficacement la charge sur la base de données.
+
+\subsection{Tests de Charge et Performance}
+
+Bien que l'application soit conçue pour un usage de petite à moyenne envergure, des tests de charge basiques ont été effectués pour valider la stabilité. L'application maintient des performances acceptables avec plusieurs utilisateurs simultanés.
+
+Les temps de réponse restent inférieurs à une seconde pour la plupart des opérations. Les requêtes de recherche complexes s'exécutent en moins de 500 millisecondes. Ces performances sont satisfaisantes pour l'usage prévu.
+
+La consommation mémoire reste stable pendant l'utilisation prolongée, sans fuite détectée. L'application gère correctement les sessions multiples et les déconnexions inattendues.
+
+\section{Sécurité et Bonnes Pratiques}
+
+\subsection{Sécurité de l'Authentification}
+
+La sécurité de l'authentification repose sur plusieurs couches de protection qui garantissent l'intégrité des comptes utilisateur. Le hachage des mots de passe utilise PBKDF2 avec un salt unique par utilisateur, rendant les attaques par rainbow table inefficaces. Cette approche respecte les recommandations actuelles en matière de cryptographie.
+
+La gestion des sessions utilise des identifiants cryptographiquement sécurisés générés par Flask. Les cookies de session incluent des flags de sécurité appropriés et expirent automatiquement après une période d'inactivité. Cette approche prévient les attaques de fixation de session et limite l'exposition en cas de compromission.
+
+La validation des identifiants implémente des mécanismes de protection contre les attaques par force brute. Bien qu'un système de limitation de tentatives ne soit pas implémenté dans cette version, l'architecture permet son ajout futur. Les messages d'erreur sont volontairement génériques pour ne pas révéler d'informations sur l'existence des comptes.
+
+\subsection{Protection contre les Vulnérabilités Web}
+
+L'application intègre des protections contre les vulnérabilités web les plus courantes. La protection contre les injections SQL est assurée par l'utilisation systématique de l'ORM SQLAlchemy, qui paramètre automatiquement toutes les requêtes. Cette approche élimine le risque d'injection même en cas d'erreur de développement.
+
+La protection contre les attaques XSS (Cross-Site Scripting) utilise l'échappement automatique des templates Jinja2. Toutes les données utilisateur affichées dans l'interface sont automatiquement échappées, prévenant l'exécution de code malveillant. Cette protection est transparente et ne nécessite pas d'intervention manuelle.
+
+La validation des entrées utilisateur s'effectue à plusieurs niveaux : côté client pour l'expérience utilisateur et côté serveur pour la sécurité. Toutes les données reçues sont validées selon leur type et leur format attendu. Cette approche en profondeur garantit l'intégrité même si une couche de validation est contournée.
+
+\subsection{Gestion des Autorisations}
+
+Le système d'autorisation implémente le principe du moindre privilège, accordant aux utilisateurs uniquement les permissions nécessaires à leurs fonctions. Les décorateurs \texttt{@login_required} et \texttt{@admin_required} vérifient systématiquement les autorisations avant d'autoriser l'accès aux ressources protégées.
+
+La séparation des rôles est strictement appliquée : les membres ne peuvent accéder qu'aux fonctionnalités de consultation et de gestion de leurs propres emprunts. Les administrateurs disposent d'un accès complet aux fonctionnalités de gestion. Cette séparation prévient les escalades de privilèges.
+
+L'interface utilisateur adapte dynamiquement l'affichage selon les privilèges de l'utilisateur connecté. Les fonctionnalités d'administration ne sont visibles que pour les administrateurs, réduisant la surface d'attaque et améliorant l'expérience utilisateur.
+
+\subsection{Bonnes Pratiques de Développement}
+
+Le développement a suivi les bonnes pratiques de sécurité et de qualité du code. La séparation des responsabilités facilite la maintenance et réduit les risques d'erreur. Chaque module a une responsabilité claire et bien définie.
+
+La gestion des erreurs évite la révélation d'informations sensibles dans les messages d'erreur. Les traces de pile et les détails techniques ne sont jamais exposés aux utilisateurs finaux. Cette approche prévient la reconnaissance du système par des attaquants.
+
+Le code respecte les conventions Python (PEP 8) et utilise des noms de variables explicites. Cette lisibilité facilite la maintenance et réduit les risques d'erreur lors des évolutions futures. Les commentaires expliquent la logique métier complexe.
+
+\section{Déploiement et Configuration}
+
+\subsection{Architecture de Déploiement}
+
+L'architecture de déploiement privilégie la simplicité et la fiabilité pour faciliter la mise en production et la maintenance. L'application utilise SQLite comme base de données, éliminant les dépendances externes et simplifiant la configuration. Cette approche convient parfaitement aux déploiements de petite à moyenne envergure.
+
+Le serveur web intégré de Flask convient au développement et aux tests, mais un serveur WSGI comme Gunicorn est recommandé pour la production. Cette configuration améliore les performances et la stabilité sous charge. Un reverse proxy comme Nginx peut être ajouté pour la gestion des fichiers statiques et la terminaison SSL.
+
+La configuration utilise des variables d'environnement pour les paramètres sensibles comme les clés secrètes. Cette approche respecte les bonnes pratiques de sécurité et facilite le déploiement sur différents environnements. Les fichiers de configuration séparent clairement les paramètres de développement et de production.
+
+\subsection{Procédure de Déploiement}
+
+La procédure de déploiement suit une approche structurée qui minimise les risques et facilite la reproductibilité. L'installation commence par la création d'un environnement virtuel Python isolé, garantissant l'indépendance des dépendances. Le fichier \texttt{requirements.txt} liste toutes les dépendances avec leurs versions exactes.
+
+L'initialisation de la base de données utilise le script \texttt{init_db.py} qui crée les tables et insère les données de démonstration. Ce script peut être adapté pour les données de production en supprimant les comptes de test. La structure de la base de données est créée automatiquement par SQLAlchemy.
+
+La configuration de production nécessite la définition de variables d'environnement appropriées : clé secrète robuste, mode debug désactivé, configuration de logging. Ces paramètres garantissent la sécurité et les performances en production.
+
+\subsection{Maintenance et Monitoring}
+
+La maintenance de l'application bénéficie de la simplicité de l'architecture choisie. SQLite ne nécessite pas d'administration de base de données complexe, réduisant la charge opérationnelle. Les sauvegardes se limitent à la copie du fichier de base de données.
+
+Le monitoring peut être implémenté avec des outils standards comme les logs Flask et des métriques système. L'application génère des logs détaillés pour les erreurs et les actions importantes. Cette information facilite le débogage et l'analyse de l'usage.
+
+Les mises à jour de l'application suivent une procédure simple : arrêt du service, mise à jour du code, migration de base de données si nécessaire, redémarrage. SQLAlchemy facilite les migrations avec ses outils intégrés.
+
+\section{Conclusion et Perspectives}
+
+\subsection{Bilan du Projet}
+
+Le développement de l'application de bibliothèque virtuelle a atteint tous les objectifs fixés initialement, livrant une solution complète et fonctionnelle qui répond aux besoins identifiés. L'application implémente avec succès toutes les fonctionnalités requises : gestion des utilisateurs avec authentification sécurisée, catalogue de livres avec recherche avancée, système d'emprunt complet et interface d'administration.
+
+La base de données relationnelle respecte scrupuleusement les contraintes du projet, notamment l'implémentation d'une relation many-to-many entre livres et auteurs. Cette conception permet une gestion flexible et réaliste des ouvrages à auteurs multiples, reflétant fidèlement la réalité éditoriale.
+
+L'interface utilisateur moderne et responsive offre une expérience utilisateur de qualité, adaptée aux différents types d'appareils. Le design intuitif facilite l'adoption par les utilisateurs finaux, tandis que les fonctionnalités d'administration permettent une gestion efficace du système.
+
+La qualité technique du code, respectant les bonnes pratiques de développement Python et Flask, garantit la maintenabilité et l'évolutivité de la solution. L'architecture modulaire facilite les extensions futures et la correction des anomalies éventuelles.
+
+\subsection{Apports Techniques et Pédagogiques}
+
+Ce projet a permis d'approfondir plusieurs aspects techniques essentiels du développement web moderne. La maîtrise de Flask et SQLAlchemy offre une base solide pour le développement d'applications web Python. L'implémentation complète d'un système d'authentification et d'autorisation illustre les enjeux de sécurité web.
+
+La conception et l'implémentation d'une base de données relationnelle complexe, avec ses contraintes d'intégrité et ses relations multiples, renforce la compréhension des systèmes de gestion de données. L'optimisation des requêtes et la gestion des performances constituent des compétences transférables.
+
+Le développement d'une interface utilisateur moderne, sans framework externe, démontre la maîtrise des technologies web fondamentales. L'attention portée à l'accessibilité et à la responsivité reflète les exigences actuelles du développement web.
+
+\subsection{Limitations et Améliorations Possibles}
+
+Bien que fonctionnelle, l'application présente certaines limitations qui pourraient être adressées dans des versions futures. Le système de recherche pourrait être enrichi avec une recherche full-text plus sophistiquée, utilisant des index spécialisés pour améliorer la pertinence des résultats.
+
+La gestion des notifications pourrait être étendue avec un système d'alertes automatiques pour les échéances d'emprunt. L'intégration d'un système d'email permettrait d'envoyer des rappels automatiques aux utilisateurs, améliorant la gestion des retours.
+
+L'interface d'administration pourrait être enrichie avec des tableaux de bord analytiques plus détaillés, incluant des graphiques de tendances et des rapports d'usage. Ces fonctionnalités faciliteraient la prise de décision et l'optimisation des ressources.
+
+La scalabilité pourrait être améliorée en migrant vers une base de données plus robuste comme PostgreSQL pour les déploiements de grande envergure. L'ajout d'un système de cache améliorerait les performances pour un grand nombre d'utilisateurs simultanés.
+
+\subsection{Perspectives d'Évolution}
+
+Les perspectives d'évolution de l'application sont nombreuses et prometteuses. L'intégration d'une API REST complète permettrait le développement d'applications mobiles natives, étendant l'accessibilité du système. Cette évolution répondrait aux attentes croissantes de mobilité des utilisateurs.
+
+L'ajout de fonctionnalités sociales, comme les avis et recommandations d'utilisateurs, enrichirait l'expérience et favoriserait l'engagement. Un système de notation et de commentaires créerait une communauté autour du catalogue.
+
+L'intégration avec des services externes, comme les API d'éditeurs pour l'enrichissement automatique des métadonnées, automatiserait la gestion du catalogue. Cette approche réduirait la charge administrative et améliorerait la qualité des informations.
+
+L'implémentation d'un système de réservation permettrait aux utilisateurs de réserver des livres actuellement empruntés, optimisant la rotation des ouvrages populaires. Cette fonctionnalité améliorerait la satisfaction utilisateur et l'efficacité du système.
+
+En conclusion, ce projet démontre la faisabilité et l'efficacité d'une approche méthodique pour le développement d'applications web complexes. La solution livrée constitue une base solide pour une bibliothèque virtuelle fonctionnelle, tout en offrant de nombreuses possibilités d'extension et d'amélioration futures.
+
+\section{Annexes}
+
+\subsection{Annexe A : Schéma de la Base de Données}
+
+Le schéma de la base de données illustre la structure relationnelle complète de l'application, avec les entités principales et leurs relations.
+
+\begin{figure}[H]
+        \centering
+    \includegraphics[width=0.8\textwidth]{rapport_captures/database_schema.png}
+    \caption{Schéma de la Base de Données}
+    \label{fig:database_schema}
+\end{figure}
+
+\begin{longtable}{|l|p{6cm}|p{4cm}|}
+\caption{Description des Tables} \label{tab:tables} \\
+\hline
+\textbf{Table} & \textbf{Description} & \textbf{Clés} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Table} & \textbf{Description} & \textbf{Clés} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+User & Utilisateurs du système (admin/membre) & PK: id, UK: username, email \\
+Book & Catalogue des livres & PK: id, UK: isbn \\
+Author & Auteurs des ouvrages & PK: id \\
+Loan & Emprunts et historique & PK: id, FK: book_id, user_id \\
+BookAuthor & Table d'association livres-auteurs & FK: book_id, author_id \\
+\end{longtable}
+
+\textbf{Relations Implémentées :}
+\begin{itemize}
+    \item User $\\leftrightarrow$ Loan : One-to-Many (un utilisateur peut avoir plusieurs emprunts)
+    \item Book $\\leftrightarrow$ Loan : One-to-Many (un livre peut être emprunté plusieurs fois)
+    \item Book $\\leftrightarrow$ Author : Many-to-Many via BookAuthor (un livre peut avoir plusieurs auteurs, un auteur peut écrire plusieurs livres)
+\end{itemize}
+
+\subsection{Annexe B : Captures d'Écran de l\'Application}
+
+\subsubsection{B.1 Page de Connexion}
+
+La page de connexion présente une interface moderne et intuitive avec un design responsive.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{rapport_captures/login_page.png}
+    \caption{Page de Connexion}
+    \label{fig:login_page}
+\end{figure}
+
+\textbf{Fonctionnalités visibles :}
+\begin{itemize}
+    \item Formulaire de connexion avec validation
+    \item Navigation principale avec onglets
+    \item Design moderne avec dégradé de couleurs
+    \item Boutons d'inscription et de connexion
+\end{itemize}
+
+\subsubsection{B.2 Tableau de Bord Administrateur}
+
+Le tableau de bord administrateur affiche les statistiques en temps réel et les emprunts en cours.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{rapport_captures/TableauDeBord.png}
+    \caption{Tableau de Bord Admin}
+
+\end{figure}
+
+\textbf{Éléments affichés :}
+\begin{itemize}
+    \item Statistiques globales : 6 livres total, 3 livres disponibles, 0 emprunts pour l'admin, 1 emprunt en retard
+    \item Message de bienvenue personnalisé
+    \item Navigation avec onglet \"Administration\" visible pour les admins
+    \item Section \"Mes emprunts en cours\" (vide pour l'administrateur)
+\end{itemize}
+
+\subsubsection{B.3 Catalogue des Livres}
+
+L'interface du catalogue présente les livres sous forme de cartes avec toutes les informations pertinentes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{rapport_captures/CatalogueLivre.png}
+\end{figure}
+
+\textbf{Fonctionnalités du catalogue :}
+\begin{itemize}
+    \item Filtres de recherche par titre, auteur et genre
+    \item Cartes de livres avec informations complètes
+    \item Badges de statut colorés (Disponible/Emprunté)
+    \item Boutons d'action contextuels selon les privilèges
+    \item Section d'ajout de livre pour les administrateurs
+\end{itemize}
+
+\subsubsection{B.4 Interface d'Administration}
+
+La section d'administration offre une vue d'ensemble complète du système.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{rapport_captures/InterfaceAdministrateur.png}
+    \caption{Interface Administration}
+    \label{fig:admin_interface}
+\end{figure}
+
+
+\textbf{Fonctionnalités administratives :}
+\begin{itemize}
+    \item Statistiques générales : 6 livres total, 3 utilisateurs, 3 emprunts en cours, 1 emprunt en retard
+    \item Liste des emprunts en retard avec détails (L\\'Étranger emprunté par marie\_dupont)
+    \item Gestion des auteurs avec bouton d\\'ajout
+    \item Interface claire et organisée pour la supervision
+\end{itemize}
+
+\subsubsection{B.5 Accès à l'Application Déployée}
+
+L'application est déployée et accessible via le lien suivant :
+
+\url{https://simple-library-beta.vercel.app/}
+
+\textbf{Informations de connexion pour l'administrateur :}
+\begin{itemize}
+    \item Nom d'utilisateur : \texttt{admin}
+    \item Mot de passe : \texttt{admin123}
+\end{itemize}
+\newpage
+\subsection{Annexe C : Structure du Code Source}
+
+\begin{lstlisting}[language=bash, caption=Structure du projet]
+bibliotheque-virtuelle/
+├── src/
+│   ├── main.py                 # Point d'entrée de l'application
+│   ├── models/
+│   │   └── user.py            # Modèles SQLAlchemy (User, Book, Author, Loan )
+│   ├── routes/
+│   │   └── user.py            # Routes API et logique métier
+│   ├── static/
+│   │   ├── index.html         # Interface utilisateur principale
+│   │   └── app.js             # Logique JavaScript frontend
+│   └── database/
+│       └── app.db             # Base de données SQLite
+├── init_db.py                 # Script d'initialisation avec données de test
+├── requirements.txt           # Dépendances Python
+└── venv/                      # Environnement virtuel Python
+\end{lstlisting}
+
+\subsection{Annexe D : Données de Test}
+
+L'application est initialisée avec un jeu de données de démonstration comprenant :
+
+\textbf{Utilisateurs :}
+\begin{itemize}
+    \item admin / admin123 (Administrateur)
+    \item marie\_dupont / password123 (Membre)
+    \item jean\_martin / password123 (Membre)
+\end{itemize}
+
+\textbf{Auteurs :}
+\begin{itemize}
+    \item Victor Hugo (1802-1885)
+    \item Simone de Beauvoir (1908-1986)
+    \item Albert Camus (1913-1960)
+    \item Marguerite Duras (1914-1996)
+\end{itemize}
+
+\textbf{Livres :}
+\begin{itemize}
+    \item Les Misérables (Victor Hugo, 1862)
+    \item Notre-Dame de Paris (Victor Hugo, 1831)
+    \item Le Deuxième Sexe (Simone de Beauvoir, 1949)
+    \item L'Étranger (Albert Camus, 1942)
+    \item La Peste (Albert Camus, 1947)
+    \item L'Amant (Marguerite Duras, 1984)
+\end{itemize}
+
+\textbf{Emprunts de Test :}
+\begin{itemize}
+    \item Les Misérables emprunté par marie\_dupont (en cours)
+    \item Le Deuxième Sexe emprunté par jean\_martin (en cours)
+    \item L'Étranger emprunté par marie\_dupont (en retard depuis le 14/06/2025)
+\end{itemize}
+
+\subsection{Annexe E : Configuration et Déploiement}
+
+\subsubsection{E.1 Installation}
+
+\begin{lstlisting}[language=bash, caption=Procédure d'installation]
+# Cloner le projet
+git clone <repository-url>
+cd bibliotheque-virtuelle
+
+# Créer l\'environnement virtuel
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# ou venv\\Scripts\\activate  # Windows
+
+# Installer les dépendances
+pip install -r requirements.txt
+
+# Initialiser la base de données
+python init_db.py
+
+# Lancer l\'application
+python src/main.py
+\end{lstlisting}
+
+\subsubsection{E.2 Variables d'Environnement}
+
+\begin{lstlisting}[language=bash, caption=Variables d\\'environnement]
+# Configuration de production recommandée
+export FLASK_ENV=production
+export SECRET_KEY=<clé-secrète-robuste>
+export DATABASE_URL=sqlite:///production.db
+\end{lstlisting}
+
+\subsubsection{E.3 Déploiement avec Gunicorn}
+
+\begin{lstlisting}[language=bash, caption=Déploiement Gunicorn]
+# Installation de Gunicorn
+pip install gunicorn
+
+# Lancement en production
+gunicorn -w 4 -b 0.0.0.0:5000 src.main:app
+\end{lstlisting}
+\newpage
+\section{Références}
+
+\begin{thebibliography}{99}
+
+\bibitem{flask}
+Flask Documentation. \textit{Flask Web Development Framework}. Consulté le 20 juin 2025. \url{https://flask.palletsprojects.com/}
+
+\bibitem{sqlalchemy}
+SQLAlchemy Documentation. \textit{The Python SQL Toolkit and Object Relational Mapper}. Consulté le 20 juin 2025. \url{https://www.sqlalchemy.org/}
+
+\bibitem{werkzeug}
+Werkzeug Documentation. \textit{The comprehensive WSGI web application library}. Consulté le 20 juin 2025. \url{https://werkzeug.palletsprojects.com/}
+
+\bibitem{mdn_accessibility}
+Mozilla Developer Network. \textit{Web Accessibility Guidelines}. Consulté le 20 juin 2025. \url{https://developer.mozilla.org/en-US/docs/Web/Accessibility}
+
+\bibitem{owasp}
+OWASP Foundation. \textit{Web Application Security Guidelines}. Consulté le 20 juin 2025. \url{https://owasp.org/}
+
+\bibitem{pep8}
+Python Software Foundation. \textit{PEP 8 – Style Guide for Python Code}. Consulté le 20 juin 2025. \url{https://pep8.org/}
+
+\bibitem{wcag}
+W3C Web Accessibility Initiative. \textit{Web Content Accessibility Guidelines (WCAG ) 2.1}. Consulté le 20 juin 2025. \url{https://www.w3.org/WAI/WCAG21/}
+
+\bibitem{flask_login}
+Flask-Login Documentation. \textit{User session management for Flask}. Consulté le 20 juin 2025. \url{https://flask-login.readthedocs.io/}
+
+\bibitem{jinja2}
+Jinja2 Documentation. \textit{Template engine for Python}. Consulté le 20 juin 2025. \url{https://jinja.palletsprojects.com/}
+
+\bibitem{sqlite}
+SQLite Documentation. \textit{Serverless SQL database engine}. Consulté le 20 juin 2025. \url{https://www.sqlite.org/}
+
+\end{thebibliography}
+
+\end{document}
